@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Copy to Clipboard Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-success: #10b981;
+            --color-primary: #3b82f6;
+            --color-danger: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="text-6xl mb-4">📋</div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Copy to Clipboard</h1>
+            <p class="text-gray-600">Simple, fast, and secure clipboard tool</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-6 backdrop-blur-sm">
+            <!-- URL Parameter Section -->
+            <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <h3 class="text-sm font-semibold text-blue-800 mb-2">🔗 URL Parameters</h3>
+                <p class="text-xs text-blue-600 mb-2">You can pass text via URL: <code class="bg-blue-100 px-1 rounded">?text=your-text-here</code></p>
+                <div id="urlParam" class="text-sm text-blue-700"></div>
+            </div>
+
+            <!-- Text Input Section -->
+            <div class="mb-6">
+                <label for="textInput" class="block text-sm font-medium text-gray-700 mb-2">
+                    Text to Copy
+                </label>
+                <textarea 
+                    id="textInput" 
+                    rows="4"
+                    class="w-full p-4 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 resize-none"
+                    placeholder="Enter text to copy or use URL parameter ?text=your-text"
+                ></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 mb-6">
+                <button 
+                    id="copyBtn"
+                    class="flex-1 bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-md"
+                >
+                    📄 Copy to Clipboard
+                </button>
+                <button 
+                    id="clearBtn"
+                    class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                >
+                    🗑️ Clear
+                </button>
+            </div>
+
+            <!-- Status Message -->
+            <div id="statusMsg" class="text-sm text-center py-3 px-4 rounded-lg hidden transition-all duration-300">
+                <span id="statusText"></span>
+            </div>
+        </div>
+
+        <!-- Quick Copy Options -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <span class="text-2xl mr-2">⚡</span>
+                Quick Copy
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="quick-copy group p-4 text-left bg-gray-50 rounded-lg hover:bg-blue-50 hover:border-blue-200 transition-all duration-200 border-2 border-transparent transform hover:scale-105" data-text="contact@example.com">
+                    <div class="font-semibold text-gray-800 group-hover:text-blue-800">📧 Email Address</div>
+                    <div class="text-sm text-gray-600 font-mono">contact@example.com</div>
+                </button>
+                <button class="quick-copy group p-4 text-left bg-gray-50 rounded-lg hover:bg-green-50 hover:border-green-200 transition-all duration-200 border-2 border-transparent transform hover:scale-105" data-text="+1 (555) 123-4567">
+                    <div class="font-semibold text-gray-800 group-hover:text-green-800">📞 Phone Number</div>
+                    <div class="text-sm text-gray-600 font-mono">+1 (555) 123-4567</div>
+                </button>
+                <button class="quick-copy group p-4 text-left bg-gray-50 rounded-lg hover:bg-purple-50 hover:border-purple-200 transition-all duration-200 border-2 border-transparent transform hover:scale-105" data-text="https://github.com/yourusername">
+                    <div class="font-semibold text-gray-800 group-hover:text-purple-800">🐙 GitHub Profile</div>
+                    <div class="text-sm text-gray-600 font-mono">github.com/yourusername</div>
+                </button>
+                <button class="quick-copy group p-4 text-left bg-gray-50 rounded-lg hover:bg-yellow-50 hover:border-yellow-200 transition-all duration-200 border-2 border-transparent transform hover:scale-105" data-text="sk-1234567890abcdef1234567890abcdef">
+                    <div class="font-semibold text-gray-800 group-hover:text-yellow-800">🔑 API Key</div>
+                    <div class="text-sm text-gray-600 font-mono">sk-1234...abcdef</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                <span class="text-xl mr-2">💡</span>
+                How to Use
+            </h2>
+            <div class="space-y-2 text-sm text-gray-600">
+                <div class="flex items-start">
+                    <span class="text-blue-500 font-bold mr-2">1.</span>
+                    <span>Type or paste text in the textarea above</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="text-blue-500 font-bold mr-2">2.</span>
+                    <span>Click "Copy to Clipboard" or use <kbd class="bg-gray-100 px-2 py-1 rounded text-xs">Ctrl+Enter</kbd></span>
+                </div>
+                <div class="flex items-start">
+                    <span class="text-blue-500 font-bold mr-2">3.</span>
+                    <span>Use quick copy buttons for common items</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="text-blue-500 font-bold mr-2">4.</span>
+                    <span>Pass text via URL: <code class="bg-gray-100 px-1 rounded">?text=your-text</code></span>
+                </div>
+            </div>
+            <div class="mt-4 p-3 bg-gray-50 rounded-lg">
+                <p class="text-xs text-gray-600">
+                    <span class="font-semibold">⚠️ Note:</span> This tool requires HTTPS to work properly. GitHub Pages provides HTTPS by default.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            <p class="mb-2">Built with ❤️ using Tailwind CSS</p>
+            <p class="text-xs">Hosted on GitHub Pages • Open source and secure</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const statusMsg = document.getElementById('statusMsg');
+        const statusText = document.getElementById('statusText');
+        const quickCopyBtns = document.querySelectorAll('.quick-copy');
+        const urlParamDiv = document.getElementById('urlParam');
+
+        // Check URL parameters on load
+        function checkURLParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const textParam = urlParams.get('text');
+            
+            if (textParam) {
+                textInput.value = decodeURIComponent(textParam);
+                urlParamDiv.innerHTML = `<span class="font-semibold">Found URL parameter:</span> "${textParam.substring(0, 50)}${textParam.length > 50 ? '...' : ''}"`;
+                showStatus('📥 Text loaded from URL parameter');
+            } else {
+                urlParamDiv.innerHTML = '<span class="text-gray-500">No URL parameter detected</span>';
+            }
+        }
+
+        // Show status message with animation
+        function showStatus(message, isSuccess = true, duration = 3000) {
+            statusText.textContent = message;
+            statusMsg.className = `text-sm text-center py-3 px-4 rounded-lg transition-all duration-300 ${
+                isSuccess 
+                    ? 'bg-success/10 text-success border-2 border-success/20' 
+                    : 'bg-danger/10 text-danger border-2 border-danger/20'
+            }`;
+            statusMsg.classList.remove('hidden');
+            
+            // Hide after specified duration
+            setTimeout(() => {
+                statusMsg.classList.add('hidden');
+            }, duration);
+        }
+
+        // Enhanced copy to clipboard function
+        async function copyToClipboard(text) {
+            if (!text.trim()) {
+                showStatus('❌ No text to copy!', false);
+                return false;
+            }
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    // Modern Clipboard API
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } else {
+                    // Fallback for older browsers or non-secure contexts
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    textArea.style.position = 'absolute';
+                    textArea.style.left = '-9999px';
+                    textArea.style.top = '-9999px';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    textArea.setSelectionRange(0, text.length);
+                    
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    return successful;
+                }
+            } catch (err) {
+                console.error('Copy failed:', err);
+                return false;
+            }
+        }
+
+        // Main copy button functionality
+        copyBtn.addEventListener('click', async () => {
+            const text = textInput.value;
+            const success = await copyToClipboard(text);
+            
+            if (success) {
+                showStatus(`✅ Copied ${text.length} characters to clipboard!`);
+                
+                // Visual feedback
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ Copied!';
+                copyBtn.classList.add('bg-success');
+                copyBtn.classList.remove('bg-primary');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('bg-success');
+                    copyBtn.classList.add('bg-primary');
+                }, 2000);
+            } else {
+                showStatus('❌ Failed to copy text to clipboard', false);
+            }
+        });
+
+        // Clear button functionality
+        clearBtn.addEventListener('click', () => {
+            textInput.value = '';
+            textInput.focus();
+            showStatus('🗑️ Text cleared successfully');
+            
+            // Remove URL parameter from browser
+            const url = new URL(window.location);
+            url.searchParams.delete('text');
+            window.history.replaceState({}, document.title, url.pathname);
+            checkURLParams();
+        });
+
+        // Quick copy button functionality
+        quickCopyBtns.forEach((btn, index) => {
+            btn.addEventListener('click', async () => {
+                const text = btn.getAttribute('data-text');
+                const success = await copyToClipboard(text);
+                
+                if (success) {
+                    const truncatedText = text.length > 30 ? text.substring(0, 30) + '...' : text;
+                    showStatus(`✅ "${truncatedText}" copied to clipboard!`);
+                    
+                    // Visual feedback
+                    const originalHTML = btn.innerHTML;
+                    const tempHTML = btn.innerHTML.replace(/📧|📞|🐙|🔑/, '✅');
+                    btn.innerHTML = tempHTML;
+                    btn.classList.add('scale-95');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('scale-95');
+                    }, 1500);
+                } else {
+                    showStatus('❌ Failed to copy to clipboard', false);
+                }
+            });
+        });
+
+        // Enhanced interactions
+        textInput.addEventListener('focus', () => {
+            if (textInput.value) {
+                textInput.select();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter to copy
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                copyBtn.click();
+            }
+            
+            // Ctrl/Cmd + Delete to clear
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Delete') {
+                e.preventDefault();
+                clearBtn.click();
+            }
+            
+            // Escape to clear selection
+            if (e.key === 'Escape') {
+                textInput.blur();
+            }
+        });
+
+        // Auto-resize textarea
+        textInput.addEventListener('input', () => {
+            textInput.style.height = 'auto';
+            textInput.style.height = Math.min(textInput.scrollHeight, 200) + 'px';
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkURLParams();
+            textInput.focus();
+        });
+
+        // Handle browser back/forward
+        window.addEventListener('popstate', checkURLParams);
+    </script>
+</body>
+</html>
