@@ -148,8 +148,9 @@
             if (textParam) {
                 textInput.value = decodeURIComponent(textParam);
                 urlParamDiv.innerHTML = `<span class="font-semibold">Found URL parameter:</span> "${textParam.substring(0, 50)}${textParam.length > 50 ? '...' : ''}"`;
-                await copyToClipboard(textParam);
                 showStatus('📥 Text loaded from URL parameter');
+                textInput.focus()
+                await copyToClipboard(textParam);
             } else {
                 urlParamDiv.innerHTML = '<span class="text-gray-500">No URL parameter detected</span>';
             }
