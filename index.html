@@ -141,13 +141,14 @@
         const urlParamDiv = document.getElementById('urlParam');
 
         // Check URL parameters on load
-        function checkURLParams() {
+        async function checkURLParams() {
             const urlParams = new URLSearchParams(window.location.search);
             const textParam = urlParams.get('text');
             
             if (textParam) {
                 textInput.value = decodeURIComponent(textParam);
                 urlParamDiv.innerHTML = `<span class="font-semibold">Found URL parameter:</span> "${textParam.substring(0, 50)}${textParam.length > 50 ? '...' : ''}"`;
+                await copyToClipboard(text);
                 showStatus('📥 Text loaded from URL parameter');
             } else {
                 urlParamDiv.innerHTML = '<span class="text-gray-500">No URL parameter detected</span>';
